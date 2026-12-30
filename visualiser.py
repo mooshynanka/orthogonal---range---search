@@ -36,7 +36,7 @@ from matplotlib.animation import FuncAnimation, PillowWriter
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch, Rectangle
 from matplotlib.widgets import Button, Slider
-from kdtree import KDTree
+
 
 INK, MUTED, FAINT, PAPER = "#1c1c1a", "#77766f", "#c9c8c1", "#fcfcfb"
 CURRENT, CURRENT_FILL = "#2a78d6", "#cfe2f8"
@@ -477,24 +477,25 @@ class Animation:
         axes["title"] = figure.text(0.05, 0.945, "", fontsize=14, color=INK, weight="bold")
         axes["stats"] = figure.text(0.05, 0.905, "", fontsize=10.5, color=MUTED)
         return figure, axes
+if __name__ == "__main__":
+    from kdtree import KDTree
+    build_steps = []
+    query_steps = []
+    points = [(-1, 4), (7, 5), (4, 3), (-2, 0), (5, 2), (7, -1), (6, 7), (3, 5), (-1, 3)]
 
-build_steps = []
-query_steps = []
-points = [(-1, 4), (7, 5), (4, 3), (-2, 0), (5, 2), (7, -1), (6, 7), (3, 5), (-1, 3)]
+    kdtree = KDTree(points, build_steps)
+    c = kdtree.root
+    def travel(c):
+        if c is None:
+            return
+        print(c.val, c.orient, c.start, c.end)
+        travel(c.left)
+        travel(c.right)
+    travel(c)
+    print(kdtree.query(2, 5, 1, 6, query_steps))
 
-kdtree = KDTree(points, build_steps)
-c = kdtree.root
-def travel(c):
-    if c is None:
-        return
-    print(c.val, c.orient, c.start, c.end)
-    travel(c.left)
-    travel(c.right)
-travel(c)
-print(kdtree.query(2, 5, 1, 6, query_steps))
-
-vis = Visualiser(kdtree, lang="en")   # lang="en" daje angielskie napisy
+    vis = Visualiser(kdtree, lang="en")   # lang="en" daje angielskie napisy
 
 
-vis.build(build_steps).show()
-vis.query(query_steps, 2, 5, 1, 6).show()
+    vis.build(build_steps).show()
+    vis.query(query_steps, 2, 5, 1, 6).show()
